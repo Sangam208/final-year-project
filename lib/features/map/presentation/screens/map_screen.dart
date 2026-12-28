@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bus_tracker/core/common/widgets/loader.dart';
 import 'package:bus_tracker/core/config/secrets.dart';
 import 'package:bus_tracker/core/theme/app_theme.dart';
@@ -307,7 +309,9 @@ class _MapScreenState extends State<MapScreen>
                   ),
                   if (currentLocation != null)
                     CurrentLocationLayer(
+                      headingStream: const Stream<LocationMarkerHeading?>.empty(),
                       style: LocationMarkerStyle(
+                        showHeadingSector: false,
                         marker: DefaultLocationMarker(
                           color: AppTheme.kWhiteColor,
                           child: Icon(
