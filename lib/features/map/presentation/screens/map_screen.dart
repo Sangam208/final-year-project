@@ -78,12 +78,18 @@ class _MapScreenState extends State<MapScreen>
 
   MapLoaded? mapState;
 
-  void _userCurrentLocation() {
-    final locationState = context.read<UserLocationCubit>().state;
-    if (locationState is UserLocationLoaded) {
+  Future<void> _userCurrentLocation() async {
+    final cubit = context.read<UserLocationCubit>();
+    if (cubit.state is! UserLocationLoaded ||
+        (cubit.state as UserLocationLoaded).location == null) {
+      await cubit.refreshLocation();
+    }
+    if (!mounted) return;
+    final locationState = cubit.state;
+    if (locationState is UserLocationLoaded && locationState.location != null) {
       _mapController.move(locationState.location!, 13.0);
-    } else {
-      showToast('Please enable your location');
+    } else if (locationState is UserLocationFailure) {
+      showToast(locationState.message);
     }
   }
 

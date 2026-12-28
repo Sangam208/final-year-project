@@ -9,10 +9,14 @@ part 'user_location_state.dart';
 
 class UserLocationCubit extends Cubit<UserLocationState> {
   StreamSubscription<ServiceStatus>? _serviceStatusSubscription;
+  StreamSubscription<Position>? _positionSubscription;
+  Future<void>? _initialization;
   UserLocationCubit() : super(UserLocationInitial()) {
     _initLocation();
     _listenToServiceStatus();
   }
+
+  Future<void> refreshLocation() => _initLocation();
 
   void _listenToServiceStatus() {
     _serviceStatusSubscription = Geolocator.getServiceStatusStream().listen(
@@ -26,7 +30,14 @@ class UserLocationCubit extends Cubit<UserLocationState> {
     );
   }
 
-  Future<void> _initLocation() async {
+  Future<void> _initLocation() {
+    if (isClosed) return Future.value();
+    return _initialization ??= _acquireLocation().whenComplete(() {
+      _initialization = null;
+    });
+  }
+
+  Future<void> _acquireLocation() async {
     emit(UserLocationLoading());
     try {
       final hasPermission = await _checkRequestPermission();
@@ -46,7 +57,8 @@ class UserLocationCubit extends Cubit<UserLocationState> {
       emit(UserLocationLoaded(LatLng(position.latitude, position.longitude)));
 
       // Listen to location changes
-      Geolocator.getPositionStream(
+      await _positionSubscription?.cancel();
+      _positionSubscription = Geolocator.getPositionStream(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
           distanceFilter: 10,
@@ -61,7 +73,7 @@ class UserLocationCubit extends Cubit<UserLocationState> {
         cancelOnError: true,
       );
     } catch (e) {
-      emit(UserLocationFailure(e.toString()));
+      if (!isClosed) emit(UserLocationFailure(e.toString()));
     }
   }
 
@@ -90,6 +102,7 @@ class UserLocationCubit extends Cubit<UserLocationState> {
   @override
   Future<void> close() {
     _serviceStatusSubscription?.cancel();
+    _positionSubscription?.cancel();
     return super.close();
   }
 }
