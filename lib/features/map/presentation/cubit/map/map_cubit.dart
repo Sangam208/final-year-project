@@ -16,13 +16,10 @@ class MapCubit extends Cubit<MapState> {
   final ConnectionChecker _connectionChecker;
 
   MapCubit({
-    required MapRepository mapRepository,
-    required UserLocationCubit userLocationCubit,
-    required ConnectionChecker connectionChecker,
-  }) : _mapRepository = mapRepository,
-       _userLocationCubit = userLocationCubit,
-       _connectionChecker = connectionChecker,
-       super(MapInitial());
+    required this._mapRepository,
+    required this._userLocationCubit,
+    required this._connectionChecker,
+  }) : super(MapInitial());
 
   Future<bool> searchDestination(String query) async {
     emit(MapLoading());

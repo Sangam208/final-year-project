@@ -24,17 +24,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   late final StreamSubscription<void> _logoutSubscription;
 
   AuthBloc({
-    required UserSendOTP userSendOTP,
-    required UserVerifyOtp userVerifyOtp,
-    required CurrentUser currentUser,
-    required AppUserCubit appUserCubit,
+    required this._userSendOTP,
+    required this._userVerifyOtp,
+    required this._currentUser,
+    required this._appUserCubit,
     required UserLogout userLogOut,
     required ConnectionChecker connectionChecker,
-  }) : _userSendOTP = userSendOTP,
-       _userVerifyOtp = userVerifyOtp,
-       _currentUser = currentUser,
-       _appUserCubit = appUserCubit,
-       _userLogout = userLogOut,
+  }) : _userLogout = userLogOut,
        super(AuthInitial()) {
     on<AuthEvent>((_, emit) => emit(AuthLoading()));
     on<AuthSendOTP>(_onAuthSendOTP);

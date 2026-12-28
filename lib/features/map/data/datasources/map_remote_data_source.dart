@@ -108,7 +108,7 @@ class MapRemoteDataSourceImpl implements MapRemoteDataSource {
 
         for (final routeJson in routesData) {
           final encoded = routeJson['geometry'] as String;
-          final decoded = PolylinePoints().decodePolyline(encoded);
+          final decoded = PolylinePoints.decodePolyline(encoded);
           final points = decoded
               .map((p) => LatLng(p.latitude, p.longitude))
               .toList();
