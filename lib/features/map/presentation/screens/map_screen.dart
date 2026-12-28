@@ -1,4 +1,5 @@
 import 'package:bus_tracker/core/common/widgets/loader.dart';
+import 'package:bus_tracker/core/config/secrets.dart';
 import 'package:bus_tracker/core/theme/app_theme.dart';
 import 'package:bus_tracker/core/utils/calculate_bearing.dart';
 import 'package:bus_tracker/core/utils/show_toast.dart';
@@ -295,7 +296,7 @@ class _MapScreenState extends State<MapScreen>
                 children: [
                   TileLayer(
                     urlTemplate:
-                        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=$cartoAPIKey',
                     subdomains: const ['a', 'b', 'c', 'd'],
                   ),
                   if (currentLocation != null)
